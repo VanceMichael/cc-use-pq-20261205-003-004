@@ -271,6 +271,36 @@ export interface IssueLink {
   at:number;
 }
 
+export interface FacilityEvent {
+  id:string;
+  estate:string;
+  inspection:string;
+  item:string;
+  month:string;
+  unit:string|null;
+  by:string;
+  at:number;
+  state:'open'|'confirmed';
+  confirmedBy:string|null;
+  confirmedAt:number|null;
+  finding:string|null;
+}
+
+export interface EventCase {
+  id:string;
+  estate:string;
+  event:string;
+  issue:string;
+  holder:string;
+  unit:string;
+  month:string;
+  by:string;
+  at:number;
+  state:'linked'|'detached';
+  detachedAt:number|null;
+  detachWhy:string|null;
+}
+
 export interface Agreement {
   id:string;
   estate:string;
@@ -306,6 +336,8 @@ export interface Models {
   inspections:Inspection;
   followUps:FollowUp;
   issueLinks:IssueLink;
+  facilityEvents:FacilityEvent;
+  eventCases:EventCase;
   estates:Estate;
   units:Unit;
   tenures:Tenure;

@@ -8,6 +8,7 @@ import {queueReminder,readReminder,withdrawReminder} from './reminders.js';
 import {markReceived} from '../governance/notices.js';
 import {issue} from '../billing/issuance.js';
 import {addNote,cancelCase,conclude,openIssue} from '../cases/objections.js';
+import {attachCase,confirmEvent,correctEvent,detachCase,openEvent} from '../cases/events.js';
 import {payment,returnMoney} from '../settlement/moves.js';
 import {importBank,rematch} from '../settlement/reconcile.js';
 import {closeBooks} from '../settlement/statements.js';
@@ -76,6 +77,26 @@ export function actions(book:Book,ctx:Action,name:string,raw:unknown,people:Read
     case 'issue-cancel': {
       const result=cancelCase(book,ctx,raw);
       return {subject:result.invoice,result,history:{issue:result.id,reason:result.finding}};
+    }
+    case 'event-open': {
+      const result=openEvent(book,ctx,raw);
+      return {subject:result.id,result,history:{inspection:result.inspection,item:result.item,month:result.month}};
+    }
+    case 'event-attach': {
+      const result=attachCase(book,ctx,raw);
+      return {subject:result.event,result,history:{case:result.id,issue:result.issue}};
+    }
+    case 'event-correct': {
+      const result=correctEvent(book,ctx,raw);
+      return {subject:result.event.id,result,history:{month:result.event.month,unit:result.event.unit,reason:result.reason}};
+    }
+    case 'event-confirm': {
+      const result=confirmEvent(book,ctx,raw);
+      return {subject:result.id,result,history:{state:result.state,confirmedAt:result.confirmedAt}};
+    }
+    case 'event-detach': {
+      const result=detachCase(book,ctx,raw);
+      return {subject:result.event,result,history:{case:result.id,issue:result.issue,reason:result.detachWhy}};
     }
     case 'terms-offer': {
       const result=offerTerms(book,ctx,raw);

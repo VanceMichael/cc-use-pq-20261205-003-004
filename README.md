@@ -24,8 +24,9 @@ npm run acceptance
 - `proposal-open` 固定表决时段及名录。开放期间业主递交电子票，柜台可代录有依据的纸票。复核人员到期后用 `proposal-close` 核对通过条件。
 - 通过的未来价目形成业主告知。业主可读取 `/v1/notices` 并用 `notice-receive` 确认。账务用 `/v1/bill-preview` 预览；`bill-issue` 必须带本期有效价目。
 - 业主可用 `issue-open`、`issue-note`、`issue-evidence` 补充异议。未决金额不再催缴，独立复核用 `issue-conclude` 录已确认决定。
+- 同一公共问题用 `event-open` 基于一份公共缺损检查建立共用设施事件，柜台按楼栋和服务期间用 `event-attach` 关联各户异议，全事件只派一次实际维修。共用检查更正后用 `event-correct` 调整覆盖期间或范围，尚未办结的关联须重新核对受理资格，已办结个案保留原判断与凭据，需另行核实的用 `event-detach` 解除后单独办理。复核员用 `event-confirm` 确认公共事实，各户减免、退实收或继续交费仍按各自证据与实际缴费决定。
 - `payment` 可将同一收款分配到同一业主的多张账单。`refund` 引用原收款及账单。分期方案由账务提出，业主根据当前余额确认。柜台提醒以实际到期份额为准。
 - `bank-import` 接受本期的合成到账或已退流水，`bank-match` 补核已有柜台凭单。`statement-close` 冻结闭开区间内的往来。
 - 两岗确认服务计划后方可观察。`inspection-record` 登记实际现场发现；分办、回报、再核验各自留据。
 
-常用公开给已认证人员的查询包括 `/v1/home`、`/v1/invoices`、`/v1/invoice/<账单>`、`/v1/proposal/<议案>`、`/v1/issue/<异议>`、`/v1/terms/<账单>`、`/v1/payment/<收款>`、`/v1/statement/<对账>`。值守人员可用 `/v1/collection-desk`、`/v1/aging`、`/v1/cash-exposure`、`/v1/service-scorecard` 与 `/v1/history` 核对进度。流水查询的上界 `until` 不包含在范围内。可运行的业务请求见 `tests/acceptance.ts`。
+常用公开给已认证人员的查询包括 `/v1/home`、`/v1/invoices`、`/v1/invoice/<账单>`、`/v1/proposal/<议案>`、`/v1/issue/<异议>`、`/v1/event/<事件>`、`/v1/terms/<账单>`、`/v1/payment/<收款>`、`/v1/statement/<对账>`。值守人员可用 `/v1/collection-desk`、`/v1/aging`、`/v1/cash-exposure`、`/v1/service-scorecard`、`/v1/events` 与 `/v1/history` 核对进度。流水查询的上界 `until` 不包含在范围内。可运行的业务请求见 `tests/acceptance.ts`。

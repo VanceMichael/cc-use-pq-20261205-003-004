@@ -9,6 +9,7 @@ import {arrangements,schedule} from '../billing/installments.js';
 import {mailbox,reminderDesk} from './reminders.js';
 import {ledgerFor,residentBill} from '../billing/position.js';
 import {caseDetail,triage} from '../cases/objections.js';
+import {eventDesk,eventDetail} from '../cases/events.js';
 import {channels,creditRoom,receiptDetail} from '../settlement/moves.js';
 import {cashDesk} from '../settlement/reconcile.js';
 import {monthlyBoard,totals} from '../settlement/statements.js';
@@ -121,6 +122,7 @@ export function query(book:Book,ctx:Action,route:string[],params:URLSearchParams
       })};
     }
     if (name==='terms') return arrangements(book,ctx,arg);
+    if (name==='event') return eventDetail(book,ctx,arg);
     if (name==='refund-room') return creditRoom(book,ctx,arg);
     if (name==='payment') return receiptDetail(book,ctx,arg);
     if (name==='statement') {
@@ -156,6 +158,8 @@ export function query(book:Book,ctx:Action,route:string[],params:URLSearchParams
       return billingRuns(book,estate,month(params.get('from')??monthAt(now)),month(params.get('until')??monthAt(now)));
     case 'case-desk':
       return triage(book,ctx,bound());
+    case 'events':
+      return eventDesk(book,ctx);
     case 'collection-desk':
       return localReceivables(book,ctx,bound());
     case 'statement-preview':

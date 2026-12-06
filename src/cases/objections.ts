@@ -4,6 +4,7 @@ import {id,insist,integer,money,prose,select,shape} from '../foundation/values.j
 import {permit,scoped} from '../registry/holdings.js';
 import {billFor} from '../billing/issuance.js';
 import {ledgerFor} from '../billing/position.js';
+import {eventCovers} from './events.js';
 
 export function openIssue(book:Book,ctx:Action,raw:unknown) {
   permit(ctx.actor,'resident','clerk');
@@ -51,6 +52,12 @@ export function conclude(book:Book,ctx:Action,raw:unknown) {
   insist((status==='adjusted')===(adjustment>0),'case-result','处理结论与调减额不一致',400);
   const finding=prose(d.finding,'处置依据',600);
   const invoice=book.get('invoices',issue.invoice);
+  const linked=book.rows('eventCases',issue.estate).find(c=>c.issue===issue.id&&c.state==='linked');
+  if (linked) {
+    const event=book.get('facilityEvents',linked.event);
+    insist(eventCovers(event,issue,invoice),
+      'event-recheck','共用事件已更正，须先重新核对该异议的受理关联');
+  }
   const account=ledgerFor(book,invoice);
   insist(adjustment<=invoice.amount-account.credited,'credit-amount','累计调减不能超过原账单');
   let credit:Credit|null=null;
@@ -89,16 +96,22 @@ export function triage(book:Book,ctx:Action,through:number) {
   insist(through>=ctx.at&&through-ctx.at<=31*86400,'case-window','分办范围须在一月内',400);
   const cases=book.rows('issues',ctx.actor.estate).filter(i=>i.state==='open');
   const notes=book.rows('notes',ctx.actor.estate);
+  const links=book.rows('eventCases',ctx.actor.estate).filter(c=>c.state==='linked');
+  const events=new Map(book.rows('facilityEvents',ctx.actor.estate).map(e=>[e.id,e]));
   const items=cases.map(i=>{
     const bill=book.get('invoices',i.invoice);
     const ledger=ledgerFor(book,bill);
+    const link=links.find(c=>c.issue===i.id);
+    const event=link?events.get(link.event):undefined;
     return {
       id:i.id,invoice:i.invoice,unit:i.unit,holder:i.holder,
       at:i.filedAt,age:ctx.at-i.filedAt,dueAt:bill.dueAt,
       dueSoon:bill.dueAt<=through,
       evidence:notes.filter(n=>n.issue===i.id&&n.classification==='evidence').length,
-      frozen:ledger.frozen,payable:ledger.payable
+      frozen:ledger.frozen,payable:ledger.payable,
+      event:link&&event?{id:event.id,state:eventCovers(event,i,bill)?'linked':'recheck'}:null
     };
   }).sort((a,b)=>a.dueAt-b.dueAt||a.at-b.at||a.id.localeCompare(b.id));
-  return {items,frozen:items.reduce((n,i)=>n+i.frozen,0),dueSoon:items.filter(i=>i.dueSoon).length};
+  return {items,frozen:items.reduce((n,i)=>n+i.frozen,0),dueSoon:items.filter(i=>i.dueSoon).length,
+    recheck:items.filter(i=>i.event?.state==='recheck').length};
 }
